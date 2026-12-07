@@ -2,9 +2,11 @@ name: Keep Supabase alive
 
 on:
   schedule:
-    # 毎週月曜 09:00 JST (00:00 UTC) に実行
-    - cron: '0 0 * * 1'
-  workflow_dispatch: # 手動実行も可能
+    # 月・水・金 09:00 JST (00:00 UTC)。
+    # 無料プランは約7日アクセスがないとプロジェクトが休止する。
+    # 週1回だと遅延で7日を超え、休止後の確認は失敗したままになる。
+    - cron: '0 0 * * 1,3,5'
+  workflow_dispatch:
 
 jobs:
   ping:
@@ -12,18 +14,32 @@ jobs:
     steps:
       - name: Ping taiken-chat Edge Function
         run: |
-          STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
-            -X POST \
-            -H "Content-Type: application/json" \
-            -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9lcW9obXVkZmFpc2Ruc2lreml5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODExMjY4ODEsImV4cCI6MjA5NjcwMjg4MX0.cfTJEJHOUmQVrizBwismc2AsXZ4d0L5-Nwhoesm_jx4" \
-            -d '{"question":"スリランカの費用は"}' \
-            https://oeqohmudfaisdnsikziy.supabase.co/functions/v1/taiken-chat)
+          set -u
+          URL="https://oeqohmudfaisdnsikziy.supabase.co/functions/v1/taiken-chat"
+          AUTH="Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9lcW9obXVkZmFpc2Ruc2lreml5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODExMjY4ODEsImV4cCI6MjA5NjcwMjg4MX0.cfTJEJHOUmQVrizBwismc2AsXZ4d0L5-Nwhoesm_jx4"
 
-          echo "HTTP status: $STATUS"
+          for attempt in 1 2 3; do
+            BODY=$(mktemp)
+            STATUS=$(curl -sS -o "$BODY" -w "%{http_code}" --max-time 90 \
+              -X POST \
+              -H "Content-Type: application/json" \
+              -H "Authorization: $AUTH" \
+              -d '{"question":"スリランカの費用は"}' \
+              "$URL" || echo "000")
+            echo "attempt ${attempt}: HTTP ${STATUS}"
+            if [ "$STATUS" = "200" ]; then
+              echo "OK: Supabase is alive"
+              rm -f "$BODY"
+              exit 0
+            fi
+            echo "response:"
+            head -c 500 "$BODY" || true
+            echo
+            rm -f "$BODY"
+            if [ "$attempt" != "3" ]; then
+              sleep 30
+            fi
+          done
 
-          if [ "$STATUS" != "200" ]; then
-            echo "ERROR: Edge Function returned $STATUS"
-            exit 1
-          fi
-
-          echo "OK: Supabase is alive"
+          echo "ERROR: Edge Function did not return 200"
+          exit 1
