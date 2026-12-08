@@ -18,6 +18,24 @@
 
     submitBtn.type = 'button';
 
+    // 住所は、資料を「希望しない」場合のみ任意
+    function addressRequired() {
+      var no = form.querySelector('input[name="留学資料"][value="希望しない"]');
+      return !(no && no.checked);
+    }
+
+    function updateAddressMarks() {
+      var show = addressRequired();
+      var marks = form.querySelectorAll('.postmail-req--addr');
+      for (var i = 0; i < marks.length; i++) marks[i].hidden = !show;
+    }
+
+    var materialRadios = form.querySelectorAll('input[name="留学資料"]');
+    for (var r = 0; r < materialRadios.length; r++) {
+      materialRadios[r].addEventListener('change', updateAddressMarks);
+    }
+    updateAddressMarks();
+
     function isValidEmail(value) {
       var trimmed = (value || '').trim();
       if (!trimmed) return false;
@@ -42,6 +60,18 @@
         alert('E-mailアドレスを正しい形式（例: name@example.com）でご入力ください。');
         emailInput.focus();
         return;
+      }
+
+      if (addressRequired()) {
+        var req = [['postmail-zip', '郵便番号'], ['postmail-addr1', '都道府県'], ['postmail-addr2', 'ご住所２（以降の住所）']];
+        for (var i = 0; i < req.length; i++) {
+          var el = document.getElementById(req[i][0]);
+          if (el && !el.value.trim()) {
+            alert('資料をご希望の場合は「' + req[i][1] + '」をご入力ください。');
+            el.focus();
+            return;
+          }
+        }
       }
 
       confirmName.textContent = name;

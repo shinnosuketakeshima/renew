@@ -26,86 +26,141 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     exit;
 }
 
-// フォームデータの取得
-$data = $_POST;
+function formError($status, $message) {
+    ob_end_clean();
+    http_response_code($status);
+    header('Content-Type: text/html; charset=UTF-8');
+    echo '<!doctype html><html lang="ja"><meta charset="utf-8"><title>送信エラー</title><p>'
+        . htmlspecialchars($message, ENT_QUOTES, 'UTF-8')
+        . '</p><p><a href="/postmail.html">お問い合わせフォームへ戻る</a></p></html>';
+    exit;
+}
 
-// 必須項目のチェック (hidden 'need' にスペース区切りで指定されたフィールド)
-$need = isset($data['need']) ? explode(' ', trim($data['need'])) : [];
-$errors = [];
-foreach ($need as $field) {
-    if (!isset($data[$field]) || trim($data[$field]) === '') {
-        $errors[] = "「{$field}」は必須項目です。";
+// Keep counters outside the public document root and lock reads and writes together.
+function reserveMailSlot($ip, $email) {
+    $directory = sys_get_temp_dir() . '/be-intl-mail-' . hash('sha256', __DIR__);
+    if (!is_dir($directory) && !@mkdir($directory, 0700) && !is_dir($directory)) {
+        return null;
+    }
+    $file = @fopen($directory . '/limits.json', 'c+b');
+    if ($file === false) {
+        return null;
+    }
+    try {
+        if (!flock($file, LOCK_EX)) {
+            return null;
+        }
+        $window = intdiv(time(), 600);
+        $raw = stream_get_contents($file);
+        $state = $raw === '' ? [] : json_decode($raw, true);
+        if (($state['window'] ?? null) !== $window) {
+            $state = ['window' => $window, 'total' => 0, 'clients' => [], 'recipients' => []];
+        }
+        $client = hash('sha256', $ip);
+        $recipient = hash('sha256', strtolower($email));
+        $count = $state['clients'][$client] ?? 0;
+        $recipient_count = $state['recipients'][$recipient] ?? 0;
+        if ($count >= 5 || $recipient_count >= 3 || $state['total'] >= 60) {
+            return false;
+        }
+        $state['clients'][$client] = $count + 1;
+        $state['recipients'][$recipient] = $recipient_count + 1;
+        $state['total']++;
+        $encoded = json_encode($state);
+        rewind($file);
+        if (!ftruncate($file, 0) || fwrite($file, $encoded) !== strlen($encoded) || !fflush($file)) {
+            return null;
+        }
+        return true;
+    } finally {
+        fclose($file);
     }
 }
 
-// メールアドレスの一致チェック (hidden 'match' に指定されたフィールド)
-if (!empty($data['match'])) {
-    $match_fields = explode(' ', trim($data['match']));
-    if (count($match_fields) >= 2) {
-        $f1 = $match_fields[0];
-        $f2 = $match_fields[1];
-        if (isset($data[$f1]) && isset($data[$f2]) && $data[$f1] !== $data[$f2]) {
-            $errors[] = "メールアドレスが一致しません。";
+$fields = [
+    '留学資料' => ['留学資料希望', 20, false],
+    'name' => ['お名前', 100, true],
+    'お客様属性' => ['お客様属性', 20, false],
+    '郵便番号' => ['郵便番号', 8, false],
+    'ご住所１' => ['都道府県', 20, false],
+    'ご住所２' => ['ご住所２', 500, false],
+    'お電話番号' => ['お電話番号', 100, false],
+    'email' => ['E-mail', 60, true],
+    'お問合わせ内容' => ['お問合わせ内容', 4000, false],
+];
+
+if ((int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 65536) {
+    formError(413, '送信内容が長すぎます。');
+}
+
+$data = [];
+foreach ($fields as $field => [$label, $maximum, $required]) {
+    $value = $_POST[$field] ?? '';
+    if (!is_string($value) || !mb_check_encoding($value, 'UTF-8') ||
+        mb_strlen($value, 'UTF-8') > $maximum ||
+        (in_array($field, ['name', 'email'], true) && preg_match('/[\x00-\x1f\x7f]/', $value))) {
+        formError(400, "「{$label}」の入力内容をご確認ください。");
+    }
+    $data[$field] = trim($value);
+    if ($required && $data[$field] === '') {
+        formError(400, "「{$label}」は必須項目です。");
+    }
+}
+
+// 住所は、資料を「希望しない」場合のみ任意（資料の郵送先に必要なため）
+if ($data['留学資料'] !== '希望しない') {
+    foreach (['郵便番号' => '郵便番号', 'ご住所１' => '都道府県', 'ご住所２' => 'ご住所２'] as $field => $label) {
+        if ($data[$field] === '') {
+            formError(400, "「{$label}」は必須項目です。");
         }
     }
 }
 
-// メール形式の簡易チェック
-if (!empty($data['email'])) {
-    $email = trim($data['email']);
-    if (strpos($email, '@') === false || strpos($email, '.', strpos($email, '@')) === false) {
-        $errors[] = "E-mailアドレスの形式が正しくありません。";
-    }
+if (!filter_var($data['email'], FILTER_VALIDATE_EMAIL)) {
+    formError(400, 'E-mailアドレスの形式が正しくありません。');
 }
 
-// エラーがある場合はJavaScriptで通知して戻る
-if (!empty($errors)) {
-    ob_end_clean();
-    echo "<script>alert('" . implode("\\n", $errors) . "'); history.back();</script>";
-    exit;
+$ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+$slot = reserveMailSlot($ip, $data['email']);
+if ($slot === null) {
+    formError(503, '現在フォームを利用できません。時間をおいて再度お試しください。');
+}
+if (!$slot) {
+    header('Retry-After: ' . (600 - time() % 600));
+    formError(429, '送信回数の上限に達しました。時間をおいて再度お試しください。');
 }
 
-// メールの本文作成 (hidden 'sort' の順序に従う)
-$sort = isset($data['sort']) ? explode(' ', trim($data['sort'])) : array_keys($data);
 $body = "資料請求・お問い合わせがありました。\n\n";
 $body .= "--------------------------------------------------\n";
-
-foreach ($sort as $field) {
-    if (isset($data[$field]) && !in_array($field, ['need', 'match', 'sort', 'email2'])) {
-        $val = is_array($data[$field]) ? implode(', ', $data[$field]) : $data[$field];
-        $body .= "【 {$field} 】 {$val}\n";
+foreach ($data as $field => $value) {
+    if ($value !== '') {
+        $body .= "【 {$field} 】 {$value}\n";
     }
 }
 $body .= "--------------------------------------------------\n\n";
 $body .= "送信日時: " . date("Y/m/d H:i:s") . "\n";
-$body .= "送信元IP: " . $_SERVER['REMOTE_ADDR'] . "\n";
+$body .= "送信元IP: " . $ip . "\n";
 
 // 管理者へのメール送信
-$user_name = isset($data['name']) ? $data['name'] : 'No Name';
-$user_email = isset($data['email']) ? $data['email'] : '';
+$user_name = $data['name'];
+$user_email = $data['email'];
 $subject = $subject_prefix . $user_name;
 
 // 送信元(From)はサーバーのドメインに合わせるのが一般的（なりすまし判定回避）
 // 返信先(Reply-To)にユーザーのアドレスを設定
 $from_email = 'info@be-intl.com';
 $headers = 'From: ' . mb_encode_mimeheader('Beインターナショナル', 'UTF-8', 'B') . " <{$from_email}>\r\n";
-if (!empty($user_email)) {
-    $headers .= "Reply-To: {$user_email}\r\n";
-}
 $headers .= "MIME-Version: 1.0\r\n";
 $headers .= "Content-Type: text/plain; charset=UTF-8\r\n";
 $headers .= "Content-Transfer-Encoding: 8bit\r\n";
-$headers .= 'X-Mailer: PHP/' . phpversion() . "\r\n";
+$admin_headers = $headers . "Reply-To: {$user_email}\r\n";
 
-$result = mb_send_mail($to, $subject, $body, $headers);
+$result = mb_send_mail($to, $subject, $body, $admin_headers);
 
 // 自動返信
-if ($result && !empty($user_email)) {
+if ($result) {
     $reply_subject = "【Beインターナショナル】資料請求・お問い合わせを承りました";
-    $reply_body = "{$user_name} 様\n\n";
-    $reply_body .= "この度は、資料請求・お問い合わせをいただき、誠にありがとうございます。\n";
-    $reply_body .= "以下の内容で承りました。\n\n";
-    $reply_body .= $body;
+    $reply_body = "この度は、資料請求・お問い合わせをいただき、誠にありがとうございます。\n";
     $reply_body .= "\n資料をご希望の方には、お送りさせていただきます。\n";
     $reply_body .= "\nお問い合わせの場合は、確認でき次第に返信させていただきます。\n";
     $reply_body .= "\n３日間経っても何も連絡がなかった場合は、何らかの理由でメールが送信されなかった可能性があります。その際には、再度送信いただきますよう、よろしくお願い致します。\n";
@@ -162,5 +217,4 @@ if ($result) {
     exit;
 }
 
-ob_end_flush();
-echo "メールの送信に失敗しました。システム管理者へお問い合わせください。";
+formError(503, "メールの送信に失敗しました。時間をおいて再度お試しください。");

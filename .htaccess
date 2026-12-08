@@ -5,7 +5,47 @@
   RewriteEngine On
   RewriteBase /
 
+  RewriteRule ^(?:supabase|tools|docs|scripts|\.git|\.github|\.aws)(?:/|$) - [F,NC,L]
+  RewriteRule (?:^|/)\.env - [F,NC,L]
+
   # /index.html および /index.html?query → /
   RewriteCond %{THE_REQUEST} \s/+index\.html[\s?] [NC]
   RewriteRule ^index\.html$ / [R=301,L]
+
+  # 旧URL互換 — 以前は meta refresh / JS の「転送中…」ページだったものをサーバー側301に置き換え
+  # （該当HTMLファイルは残しているが、このルールが先に一致するため実際には配信されない）
+  RewriteRule ^links\.html$ /index.html [R=301,L]
+  RewriteRule ^volunteers\.html$ /volunteer.html [R=301,L]
+  RewriteRule ^village\.html$ /srilanka.html#srilanka-village [R=301,NE,L]
+  RewriteRule ^support\.html$ /srilanka.html#srilanka-support [R=301,NE,L]
+  RewriteRule ^slesson\.html$ /srilanka.html#srilanka-lesson [R=301,NE,L]
+  RewriteRule ^sinhara\.html$ /srilanka.html#srilanka-language [R=301,NE,L]
+  RewriteRule ^security\.html$ /srilanka.html#srilanka-safety [R=301,NE,L]
+  RewriteRule ^scost\.html$ /program.html#srilanka [R=301,NE,L]
+  RewriteRule ^sample\.html$ /english-lesson-syllabus.html [R=301,L]
+  RewriteRule ^qa\.html$ /faq.html [R=301,L]
+  RewriteRule ^process2\.html$ /process1.html [R=301,L]
+  RewriteRule ^nprocess2\.html$ /process1.html [R=301,L]
+  RewriteRule ^nsecurity\.html$ /nepal.html#nepal-homestay-h [R=301,NE,L]
+  RewriteRule ^nlesson\.html$ /nepal.html#nepal-absence [R=301,NE,L]
+  RewriteRule ^nhomestay\.html$ /nepal.html#nepal-homestay [R=301,NE,L]
+  RewriteRule ^nepallg\.html$ /nepal.html#nepal-language [R=301,NE,L]
+  RewriteRule ^ncost\.html$ /program.html#nepal [R=301,NE,L]
+  RewriteRule ^lesson\.html$ /program.html#inclusions [R=301,NE,L]
+  RewriteRule ^link\.html$ /index.html [R=301,L]
+  RewriteRule ^ncancel\.html$ /yakkan.html [R=301,L]
+  RewriteRule ^indonesia\.html$ /index.html [R=301,L]
+  RewriteRule ^info\.html$ /index.html [R=301,L]
+  RewriteRule ^knowledge\.html$ /living-basics.html [R=301,L]
+  RewriteRule ^homestay\.html$ /srilanka.html#srilanka-homestay [R=301,NE,L]
+  RewriteRule ^free\.html$ /program.html#inclusions [R=301,NE,L]
+  RewriteRule ^cost\.html$ /program.html#srilanka [R=301,NE,L]
+  RewriteRule ^company\.html$ /about.html [R=301,L]
+  RewriteRule ^cancel\.html$ /yakkan.html [R=301,L]
+
+  # 旧URL互換 — 現在404になっている旧ページ（転送ページ自体が存在しなかったもの）
+  RewriteRule ^back-volunteers\.html$ /volunteer.html [R=301,L]
+  RewriteRule ^report\.html$ /voices.html [R=301,L]
+  # TODO: nlj.html の元ページ内容が不明のため、ネパールトップへ転送（要確認）
+  RewriteRule ^nlj\.html$ /nepal.html [R=301,L]
 </IfModule>

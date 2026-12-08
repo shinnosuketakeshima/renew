@@ -143,8 +143,6 @@
         <p class="postmail-notice" role="note"><span class="postmail-req" aria-hidden="true">＊</span>印の項目は必須です。お手数ですがご入力ください。</p>
 
         <form class="postmail-form" id="postmail-form" action="mail.php" method="post">
-          <input type="hidden" name="need" value="name email 郵便番号 ご住所１ ご住所２">
-          <input type="hidden" name="sort" value="留学資料 name お客様属性 郵便番号 ご住所１ ご住所２ お電話番号 email お問合わせ内容">
 
           <fieldset>
             <legend class="postmail-label">留学資料希望</legend>
@@ -168,12 +166,12 @@
           </fieldset>
 
           <fieldset>
-            <label class="postmail-label" for="postmail-zip">郵便番号<span class="postmail-req" aria-label="必須">＊</span></label>
+            <label class="postmail-label" for="postmail-zip">郵便番号<span class="postmail-req postmail-req--addr" aria-label="必須">＊</span></label>
             <input type="text" name="郵便番号" id="postmail-zip" maxlength="8" inputmode="numeric" autocomplete="postal-code">
           </fieldset>
 
           <fieldset>
-            <label class="postmail-label" for="postmail-addr1">ご住所１（都道府県）<span class="postmail-req" aria-label="必須">＊</span></label>
+            <label class="postmail-label" for="postmail-addr1">ご住所１（都道府県）<span class="postmail-req postmail-req--addr" aria-label="必須">＊</span></label>
             <select name="ご住所１" id="postmail-addr1" size="1">
               <option value="" selected>------</option>
               <option value="北海道">北海道</option>
@@ -228,9 +226,9 @@
           </fieldset>
 
           <fieldset>
-            <label class="postmail-label" for="postmail-addr2">ご住所２（以降の住所）<span class="postmail-req" aria-label="必須">＊</span></label>
-            <p class="postmail-hint" id="addr2-hint">番地・建物名は省略せずにご記入ください。</p>
-            <textarea name="ご住所２" id="postmail-addr2" rows="4" aria-describedby="addr2-hint"></textarea>
+            <label class="postmail-label" for="postmail-addr2">ご住所２（以降の住所）<span class="postmail-req postmail-req--addr" aria-label="必須">＊</span></label>
+            <p class="postmail-hint" id="addr2-hint">番地・建物名は省略せずにご記入ください。（資料を希望されない場合は任意です）</p>
+            <textarea name="ご住所２" id="postmail-addr2" maxlength="500" rows="4" aria-describedby="addr2-hint"></textarea>
           </fieldset>
 
           <fieldset>
@@ -246,7 +244,7 @@
 
           <fieldset>
             <label class="postmail-label" for="postmail-body">お問合わせ内容</label>
-            <textarea name="お問合わせ内容" id="postmail-body" rows="7"></textarea>
+            <textarea name="お問合わせ内容" id="postmail-body" maxlength="4000" rows="7"></textarea>
           </fieldset>
 
           <div class="postmail-actions" id="postmail-actions-initial">
@@ -321,10 +319,10 @@
   <script src="assets/js/site-header-nav.js" defer></script>
   <script src="assets/js/back-to-top.js" defer></script>
   <script src="assets/js/card-visited.js" defer></script>
-  <script src="assets/js/postmail-form.js?v=20260628b" defer></script>
+  <script src="assets/js/postmail-form.js?v=20261209a" defer></script>
   <script src="assets/js/analytics.js?v=20260628a" defer></script>
   <link rel="stylesheet" href="assets/css/taiken-chat-widget.css?v=20260613h">
-  <script src="assets/js/taiken-chat-widget.js?v=20260613h"></script>
+  <script src="assets/js/taiken-chat-widget.js?v=20261129"></script>
 </body>
 </html>
 
