@@ -8,9 +8,9 @@ ALTER TABLE public.taiken_experiences ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.taiken_experiences FROM PUBLIC, anon, authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.taiken_experiences TO service_role;
 GRANT USAGE ON SEQUENCE public.taiken_experiences_id_seq TO service_role;
-REVOKE EXECUTE ON FUNCTION public.match_taiken_experiences(vector, int, double precision)
+REVOKE EXECUTE ON FUNCTION public.match_taiken_experiences(extensions.vector, int, double precision)
   FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.match_taiken_experiences(vector, int, double precision)
+GRANT EXECUTE ON FUNCTION public.match_taiken_experiences(extensions.vector, int, double precision)
   TO service_role;
 
 CREATE TABLE public.taiken_chat_rate_limits (
