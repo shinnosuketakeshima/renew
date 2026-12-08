@@ -52,6 +52,7 @@ class TaikenChatWidget {
           <div class="taiken-chat__input-row">
             <input
               type="text"
+              maxlength="1000"
               placeholder="例：一人参加でも大丈夫？食事は？"
               aria-label="知りたいことを自分の言葉で入力"
             />
@@ -131,7 +132,6 @@ class TaikenChatWidget {
     if (typeof window.gtag === 'function') {
       window.gtag('event', 'chat_question', {
         event_category: 'chat',
-        event_label: text.substring(0, 50)
       });
     }
 
@@ -154,6 +154,11 @@ class TaikenChatWidget {
         body: JSON.stringify({ question: text })
       });
 
+      if (response.status === 429) {
+        loadingEl.remove();
+        this.addMessageToUI("error", "送信回数の上限に達しました。少し時間をおいて再度お試しください。");
+        return;
+      }
       if (!response.ok) {
         throw new Error(`API error: ${response.statusText}`);
       }
@@ -194,26 +199,45 @@ class TaikenChatWidget {
     msg.className = `taiken-chat__message taiken-chat__message--${role}`;
 
     if (role === "assistant") {
-      let html = `<div class="taiken-chat__answer">${this.formatAnswer(content)}</div>`;
+      const answer = document.createElement("div");
+      answer.className = "taiken-chat__answer";
+      answer.append(this.formatAnswer(content));
+      msg.append(answer);
 
       if (sources.length > 0) {
-        html += `<div class="taiken-chat__sources">`;
+        const sourceList = document.createElement("div");
+        sourceList.className = "taiken-chat__sources";
 
         sources.forEach(source => {
-          html += `
-            <div class="taiken-chat__source">
-              <strong>${this.escapeHtml(source.title)}</strong>
-              <p>${this.escapeHtml(source.excerpt)}...</p>
-              <small>${source.country}${source.age ? ' / ' + source.age + '歳' : ''}${source.year ? ' / ' + source.year + '年' : ''}</small>
-              <a href="${source.url}" target="_blank" rel="noopener noreferrer" data-chat-source="${this.escapeHtml(source.title)}">詳しく読む →</a>
-            </div>
-          `;
+          const card = document.createElement("div");
+          card.className = "taiken-chat__source";
+          const title = document.createElement("strong");
+          title.textContent = source.title;
+          const excerpt = document.createElement("p");
+          excerpt.textContent = `${source.excerpt}...`;
+          const details = document.createElement("small");
+          details.textContent = [
+            source.country,
+            source.age ? `${source.age}歳` : "",
+            source.year ? `${source.year}年` : "",
+          ].filter(Boolean).join(" / ");
+          card.append(title, excerpt, details);
+
+          if (/^\/taiken[0-9]+\.html$/.test(source.url)) {
+            const link = document.createElement("a");
+            link.href = source.url;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.dataset.chatSource = source.title;
+            link.textContent = "詳しく読む →";
+            card.append(link);
+          }
+
+          sourceList.append(card);
         });
 
-        html += `</div>`;
+        msg.append(sourceList);
       }
-
-      msg.innerHTML = html;
     } else {
       msg.textContent = content;
     }
@@ -222,12 +246,6 @@ class TaikenChatWidget {
     msg.scrollIntoView({ behavior: "smooth", block: "nearest" });
 
     this.messages.push({ role, content });
-  }
-
-  escapeHtml(text) {
-    const div = document.createElement("div");
-    div.textContent = text;
-    return div.innerHTML;
   }
 
   /** Site page labels for auto-linking */
@@ -251,22 +269,20 @@ class TaikenChatWidget {
   }
 
   normalizePageHref(href) {
-    const trimmed = href.trim();
-    if (!trimmed || /^javascript:/i.test(trimmed)) return null;
-
-    if (/^https?:\/\//i.test(trimmed)) {
+    let path = href.trim();
+    if (/^https?:\/\//i.test(path)) {
       try {
-        const url = new URL(trimmed);
-        if (url.hostname.endsWith("be-intl.com")) {
-          return url.pathname.replace(/^\//, "") + url.hash;
+        const url = new URL(path);
+        if (!["be-intl.com", "www.be-intl.com"].includes(url.hostname) || url.username || url.password) {
+          return null;
         }
+        path = url.pathname + url.hash;
       } catch {
         return null;
       }
-      return null;
     }
 
-    const path = trimmed.replace(/^\/+/, "");
+    path = path.replace(/^\/+/, "");
     if (/^[a-z0-9-]+\.html(?:#[\w-]+)?$/i.test(path)) return path;
     if (/^(program|faq|others|living-basics|yakkan|volunteer|postmail|process1|srilanka|nepal|voices|about)\/?$/i.test(path)) {
       return path.replace(/\/$/, "") + ".html";
@@ -275,27 +291,35 @@ class TaikenChatWidget {
   }
 
   formatAnswer(text) {
-    let html = this.escapeHtml(text);
+    const fragment = document.createDocumentFragment();
+    const links = /\[([^\]\n]+)\]\(([^)\n]+)\)|\b((?:program|faq|others|living-basics|yakkan|volunteer|postmail|process1|srilanka|nepal|voices|about)\.html(?:#[\w-]+)?)\b/gi;
 
-    // Markdown links: [label](href) → clickable anchor
-    html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, href) => {
-      const url = this.normalizePageHref(href);
-      if (!url) return `[${label}](${href})`;
-      const displayLabel = /\.html(?:#[\w-]+)?$/i.test(label) ? this.pageLabel(url) : label;
-      return `<a href="${url}" class="taiken-chat__link">${displayLabel}</a>`;
-    });
+    for (const block of text.split(/\n{2,}/)) {
+      const paragraph = document.createElement("p");
+      block.split("\n").forEach((line, index) => {
+        if (index > 0) paragraph.append(document.createElement("br"));
+        let position = 0;
+        for (const match of line.matchAll(links)) {
+          const [original, label, href, filename] = match;
+          const url = this.normalizePageHref(href || filename);
+          paragraph.append(line.slice(position, match.index));
+          if (url) {
+            const link = document.createElement("a");
+            link.href = `/${url}`;
+            link.className = "taiken-chat__link";
+            link.textContent = !label || /\.html(?:#[\w-]+)?$/i.test(label) ? this.pageLabel(url) : label;
+            paragraph.append(link);
+          } else {
+            paragraph.append(original);
+          }
+          position = match.index + original.length;
+        }
+        paragraph.append(line.slice(position));
+      });
+      fragment.append(paragraph);
+    }
 
-    // Standalone page filenames not already linked
-    html = html.replace(
-      /(?<![="'])((?:program|faq|others|living-basics|yakkan|volunteer|postmail|process1|srilanka|nepal|voices|about)\.html(?:#[\w-]+)?)(?![^<]*>)/gi,
-      (match) => {
-        const label = this.pageLabel(match);
-        return `<a href="${match}" class="taiken-chat__link">${label}</a>`;
-      }
-    );
-
-    const paragraphs = html.split(/\n{2,}/).map(p => p.replace(/\n/g, "<br>"));
-    return paragraphs.map(p => `<p>${p}</p>`).join("");
+    return fragment;
   }
 }
 

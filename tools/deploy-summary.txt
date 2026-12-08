@@ -1,20 +1,20 @@
 ﻿be-intl.com デプロイ対象サマリー
-生成: 2026-06-12 00:05
+生成: 2026-06-28 22:30
 
-FTP アップロード対象: 1038 ファイル → tools/last-deploy-list.txt
-作業用（不要）      : 7921 ファイル → tools/local-only-list.txt
+FTP アップロード対象: 752 ファイル → tools/last-deploy-list.txt
+作業用（不要）      : 8291 ファイル → tools/local-only-list.txt
 
 --- アップロード対象（フォルダ別 上位）---
-  (ルートのファイル)              993 件
+  (ルートのファイル)              704 件
   assets                   38 件
-  supabase                  6 件
+  supabase                  9 件
   m                         1 件
 
 --- アップロード不要（フォルダ別 上位）---
-  .git                   6584 件
+  .git                   6953 件
   docs                   1046 件
   SriLankaPhotos          151 件
-  tools                    83 件
+  tools                    84 件
   Nepal_photos             25 件
   (ルートのファイル)               16 件
   scripts                   7 件

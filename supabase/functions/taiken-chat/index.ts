@@ -243,6 +243,9 @@ function corsHeaders(origin: string | null): Record<string, string> {
   };
 }
 
+const MAX_REQUEST_BYTES = 8192;
+const MAX_QUESTION_LENGTH = 1000;
+
 serve(async (req: Request) => {
   const origin = req.headers.get("Origin");
   const headers = corsHeaders(origin);
@@ -251,26 +254,62 @@ serve(async (req: Request) => {
     return new Response("ok", { headers });
   }
 
+  const reject = (status: number, error: string, extraHeaders = {}) =>
+    new Response(JSON.stringify({ error }), {
+      status,
+      headers: { "Content-Type": "application/json", ...headers, ...extraHeaders },
+    });
+
+  if (req.method !== "POST") {
+    return reject(405, "Method not allowed", { Allow: "POST, OPTIONS" });
+  }
+  if (!req.body) return reject(400, "Missing request body");
+
+  let rawQuestion: unknown;
   try {
-    const body = await req.json();
-    let question = body.question;
-
-    if (!question) {
-      return new Response(
-        JSON.stringify({ error: "Missing 'question' field" }),
-        { status: 400, headers: { "Content-Type": "application/json", ...headers } },
-      );
+    const reader = req.body.getReader();
+    const decoder = new TextDecoder("utf-8", { fatal: true });
+    let size = 0;
+    let json = "";
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > MAX_REQUEST_BYTES) {
+        await reader.cancel();
+        return reject(413, "質問が長すぎます。");
+      }
+      json += decoder.decode(value, { stream: true });
     }
+    rawQuestion = JSON.parse(json + decoder.decode())?.question;
+  } catch {
+    return reject(400, "質問の形式が正しくありません。");
+  }
 
-    // Ensure UTF-8 encoding (fix for potential encoding issues)
-    if (typeof question === "string") {
-      question = new TextDecoder("utf-8").decode(new TextEncoder().encode(question));
+  if (typeof rawQuestion !== "string" || !rawQuestion.trim() || rawQuestion.length > MAX_QUESTION_LENGTH) {
+    return reject(400, "質問を1～1000文字で入力してください。");
+  }
+  const question = rawQuestion.trim();
+
+  try {
+    const ipAddress = (req.headers.get("cf-connecting-ip") ||
+      req.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim() ||
+      "unknown").slice(0, 64);
+    const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ipAddress));
+    const clientKey = Array.from(new Uint8Array(hash), (byte) => byte.toString(16).padStart(2, "0")).join("");
+    const { data: allowed, error: limitError } = await supabase.rpc("reserve_taiken_chat_request", {
+      p_client_key: clientKey,
+    });
+    if (limitError) {
+      console.error("[chat_rate_limit]", limitError.code);
+      return reject(503, "時間をおいて再度お試しください。");
     }
-
-    console.log(`[chat_question] ${new Date().toISOString()} | ${question}`);
-
+    if (allowed !== true) {
+      return reject(429, "送信回数の上限に達しました。時間をおいて再度お試しください。", {
+        "Retry-After": "60",
+      });
+    }
     const searchQueries = buildSearchQueries(question);
-    console.log(`[chat_search_queries] ${searchQueries.join(" | ")}`);
 
     // 1. Multi-query vector search (synonym-expanded)
     let results = await searchTaikenMulti(searchQueries, 5, 0.55);
@@ -328,12 +367,11 @@ serve(async (req: Request) => {
       similarity: r.similarity,
     }));
 
-    // Log conversation asynchronously (non-blocking)
-    const ipAddress = req.headers.get("x-forwarded-for") || req.headers.get("cf-connecting-ip") || "unknown";
-    const userAgent = req.headers.get("user-agent") || "unknown";
+    // Record the conversation before the Edge Function returns.
+    const userAgent = (req.headers.get("user-agent") || "unknown").slice(0, 512);
     const taikenNumbers = results.map((r) => r.taiken_number);
 
-    supabase
+    const { error: logError } = await supabase
       .from("chat_conversations")
       .insert({
         question,
@@ -342,9 +380,8 @@ serve(async (req: Request) => {
         matched_taiken_numbers: taikenNumbers,
         ip_address: ipAddress,
         user_agent: userAgent,
-      })
-      .then(() => console.log(`[chat_logged] question: ${question.substring(0, 50)}`))
-      .catch((err) => console.error(`[chat_log_error] ${err.message}`));
+      });
+    if (logError) console.error("[chat_log_error]", logError.code);
 
     return new Response(
       JSON.stringify({ answer, sources }),

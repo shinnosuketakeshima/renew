@@ -6,49 +6,26 @@
 #   tools/local-only-list.txt       … 作業用（アップロード不要）
 #   tools/deploy-summary.txt        … 両方の件数とフォルダ別内訳
 
+param([string]$OutputDirectory = $PSScriptRoot)
+
 $ErrorActionPreference = 'Stop'
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
-$DeployList = Join-Path $PSScriptRoot 'last-deploy-list.txt'
-$LocalList  = Join-Path $PSScriptRoot 'local-only-list.txt'
-$Summary    = Join-Path $PSScriptRoot 'deploy-summary.txt'
+$DeployList = Join-Path $OutputDirectory 'last-deploy-list.txt'
+$LocalList  = Join-Path $OutputDirectory 'local-only-list.txt'
+$Summary    = Join-Path $OutputDirectory 'deploy-summary.txt'
 
-# リポジトリ内で「公開ルートに含めない」パス（/ 区切り・先頭からマッチ）
-$excludeRelativePatterns = @(
-  '^\.git/'
-  '^\.cursor/'
-  '^\.claude/'
-  '^\.github/'
-  '^\.vscode/'
-  '^docs/'
-  '^tools/'
-  '^scripts/'
-  '^src/'
-  '^test2/'
-  '^Nepal_photos/'
-  '^SriLankaPhotos/'
-  '^node_modules/'
-  '\.md$'
-  '^\.gitignore$'
-  '^\.editorconfig$'
-  '^userinput\.py$'
-  '^WS_FTP\.LOG$'
-  '^FILE-GUIDE\.txt$'
-  '^conf\.html$'                    # 旧 postmail 確認画面（ルート）
-  '^script\.js$'                    # 旧サイト用
-  '^script-back\.js$'
-  '^style\.css$'                    # 旧サイト用
-  '^assets/images/adobe-stock-sources\.txt$'
-  '\.png$'                          # ルートの作業用キャプチャ等
-  '^CGI-'
-)
-
+# Allow only public site files and reject hidden paths, except the root .htaccess.
 function Test-DeployPath {
   param([string]$rel)
   $norm = ($rel -replace '\\', '/').TrimStart('/')
-  foreach ($p in $excludeRelativePatterns) {
-    if ($norm -match $p) { return $false }
-  }
-  return $true
+  if ($norm -eq '.htaccess') { return $true }
+  if ($norm -match '(^|/)\.') { return $false }
+  if ($norm -in @('mail.php', 'robots.txt', 'sitemap.xml')) { return $true }
+  if ($norm -match '^(conf\.html|CGI-.*)$') { return $false }
+  if ($norm -match '^[^/]+\.(html|jpe?g|gif|webp|avif|svg|ico)$') { return $true }
+  if ($norm -match '^m/[^/]+\.html?$') { return $true }
+  if ($norm -match '^assets/(css/.+\.css|js/.+\.js|images/.+\.(jpe?g|png|gif|webp|avif|svg|ico)|fonts/.+\.woff2?)$') { return $true }
+  return $false
 }
 
 function Get-TopFolder {
