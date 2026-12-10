@@ -166,12 +166,12 @@
           </fieldset>
 
           <fieldset>
-            <label class="postmail-label" for="postmail-zip">郵便番号<span class="postmail-req postmail-req--addr" aria-label="必須">＊</span></label>
+            <label class="postmail-label" for="postmail-zip">郵便番号<span class="postmail-req postmail-req--addr" aria-label="必須" hidden>＊</span></label>
             <input type="text" name="郵便番号" id="postmail-zip" maxlength="8" inputmode="numeric" autocomplete="postal-code">
           </fieldset>
 
           <fieldset>
-            <label class="postmail-label" for="postmail-addr1">ご住所１（都道府県）<span class="postmail-req postmail-req--addr" aria-label="必須">＊</span></label>
+            <label class="postmail-label" for="postmail-addr1">ご住所１（都道府県）<span class="postmail-req postmail-req--addr" aria-label="必須" hidden>＊</span></label>
             <select name="ご住所１" id="postmail-addr1" size="1">
               <option value="" selected>------</option>
               <option value="北海道">北海道</option>
@@ -226,8 +226,8 @@
           </fieldset>
 
           <fieldset>
-            <label class="postmail-label" for="postmail-addr2">ご住所２（以降の住所）<span class="postmail-req postmail-req--addr" aria-label="必須">＊</span></label>
-            <p class="postmail-hint" id="addr2-hint">番地・建物名は省略せずにご記入ください。（資料を希望されない場合は任意です）</p>
+            <label class="postmail-label" for="postmail-addr2">ご住所２（以降の住所）<span class="postmail-req postmail-req--addr" aria-label="必須" hidden>＊</span></label>
+            <p class="postmail-hint" id="addr2-hint">留学資料を「希望する」場合は必須です。番地・建物名は省略せずにご記入ください。</p>
             <textarea name="ご住所２" id="postmail-addr2" maxlength="500" rows="4" aria-describedby="addr2-hint"></textarea>
           </fieldset>
 
@@ -319,7 +319,7 @@
   <script src="assets/js/site-header-nav.js" defer></script>
   <script src="assets/js/back-to-top.js" defer></script>
   <script src="assets/js/card-visited.js" defer></script>
-  <script src="assets/js/postmail-form.js?v=20261209a" defer></script>
+  <script src="assets/js/postmail-form.js?v=20261210a" defer></script>
   <script src="assets/js/analytics.js?v=20260628a" defer></script>
   <link rel="stylesheet" href="assets/css/taiken-chat-widget.css?v=20260613h">
   <script src="assets/js/taiken-chat-widget.js?v=20261129"></script>

@@ -18,16 +18,23 @@
 
     submitBtn.type = 'button';
 
-    // 住所は、資料を「希望しない」場合のみ任意
+    // 住所は、資料を「希望する」場合のみ必須
     function addressRequired() {
-      var no = form.querySelector('input[name="留学資料"][value="希望しない"]');
-      return !(no && no.checked);
+      var yes = form.querySelector('input[name="留学資料"][value="希望する"]');
+      return !!(yes && yes.checked);
     }
 
     function updateAddressMarks() {
       var show = addressRequired();
       var marks = form.querySelectorAll('.postmail-req--addr');
       for (var i = 0; i < marks.length; i++) marks[i].hidden = !show;
+      var ids = ['postmail-zip', 'postmail-addr1', 'postmail-addr2'];
+      for (var j = 0; j < ids.length; j++) {
+        var field = document.getElementById(ids[j]);
+        if (!field) continue;
+        if (show) field.setAttribute('aria-required', 'true');
+        else field.removeAttribute('aria-required');
+      }
     }
 
     var materialRadios = form.querySelectorAll('input[name="留学資料"]');
