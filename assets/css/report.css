@@ -986,3 +986,44 @@ body.page-report {
 .home-reports__older-grid {
   margin-top: 0.75rem;
 }
+
+/* コラム：小見出し・箇条書き・注記・費用の表 */
+.page-column .column-prose .column-sub-h {
+  margin: 1.75rem 0 0.6rem;
+  font-size: 1.02rem;
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--color-text);
+}
+
+.page-column .column-prose .column-list {
+  margin: 0 0 1.15rem;
+  padding-left: 1.2rem;
+}
+
+.page-column .column-prose .column-list li + li {
+  margin-top: 0.5rem;
+}
+
+.page-column .column-prose .column-note {
+  margin-top: 0.75rem;
+  font-size: 0.9rem;
+  line-height: 1.75;
+  color: var(--color-text-muted);
+}
+
+.column-cost-table + .column-cost-table,
+.report-table-wrap + .report-table-wrap {
+  margin-top: 1.25rem;
+}
+
+.column-cost-table td {
+  white-space: nowrap;
+}
+
+.column-cost-table__total th,
+.column-cost-table__total td {
+  font-weight: 600;
+  color: var(--color-text);
+  border-bottom: none;
+}
