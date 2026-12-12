@@ -10,7 +10,6 @@
     var confirmName = document.getElementById('postmail-confirm-name');
     var confirmEmail = document.getElementById('postmail-confirm-email');
     var confirmBack = document.getElementById('postmail-confirm-back');
-    var resetBtn = form ? form.querySelector('input[type="reset"]') : null;
 
     if (!form || !emailInput || !submitBtn || !confirmPanel || !confirmName || !confirmEmail) {
       return;
@@ -115,11 +114,6 @@
         hideConfirmPanel();
         submitBtn.focus();
       });
-    }
-
-    if (resetBtn) {
-      resetBtn.addEventListener('click', hideConfirmPanel);
-      resetBtn.addEventListener('click', function () { setTimeout(updateAddressMarks, 0); });
     }
 
     form.addEventListener('submit', function (e) {
