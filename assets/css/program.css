@@ -441,3 +441,15 @@
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
+
+/* 含まれないものの下：総額コラムへの導線 */
+.program-total-link {
+  margin: 1.5rem 0 0;
+}
+
+.program-total-link a {
+  color: var(--color-primary);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
