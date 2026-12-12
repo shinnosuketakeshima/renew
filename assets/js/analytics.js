@@ -44,6 +44,8 @@
       'a.site-header__cta, a.btn--accent[href*="postmail"], a[href="postmail.html"], a[href$="/postmail.html"]'
     );
     if (!el) return;
+    // 完了ページ上のクリックは資料請求の意図ではないので数えない
+    if (isThanksPage()) return;
 
     var href = el.getAttribute('href') || '';
     if (href.indexOf('postmail') === -1 && !el.classList.contains('site-header__cta')) return;
@@ -99,6 +101,16 @@
     sendEvent('chat_source_click', {
       chat_source: el.getAttribute('data-chat-source').substring(0, 100),
       link_url: el.href
+    });
+  });
+
+  // メールアドレス（mailto:）クリック
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest('a[href^="mailto:"]');
+    if (!el) return;
+    sendEvent('mailto_click', {
+      link_location: el.closest('footer') ? 'footer' : 'body',
+      page_location: location.href
     });
   });
 
