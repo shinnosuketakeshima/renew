@@ -132,6 +132,11 @@ The `tools/` directory contains two kinds of scripts:
 | `columns.html` | `/columns.html` — 留学コラム一覧 |
 | `column-srilanka-english.html` | スリランカ英語教育コラム記事 |
 | `column-nepal-english.html` | ネパール英語コラム記事 |
+| `column-nepal-festivals.html` | ネパールの伝統行事コラム記事 |
+| `column-total-cost.html` | 費用の総額の目安（航空券・保険・ビザ込み） |
+| `column-solo-women.html` | 女性の一人参加と安全 |
+| `column-choose-country.html` | スリランカとネパールの選び方 |
+| `column-short-stay.html` | 1〜2週間の短期留学で何が変わるか |
 | `living-basics.html` | 現地生活の基礎知識（ナビに掲載中） |
 | `yakkan.html`, `privacy.html`, `others.html`, `links.html` | Footer-only pages |
 
@@ -248,24 +253,18 @@ Every page replicates the same header and footer HTML. There is no server-side i
 
 `site-header-nav.js` is loaded on every page that has a hamburger menu.
 
-### postmail system (CGI contact form)
+### Contact form (`postmail.html` + `mail.php`)
 
-The contact form runs on Perl CGI. The `postmail/` directory must be uploaded in its entirety:
+The form in `postmail.html` posts to `mail.php` in the repository root (`action="mail.php"`). Do not change this path. The old Perl CGI (`postmail/`) is no longer used and is not in this repository.
 
 | Location | Role |
 |---|---|
-| `postmail/postmail.cgi` | Main form handler |
-| `postmail/init.cgi` | Configuration |
-| `postmail/check.cgi` | CGI self-diagnostic (access `/check.cgi` to verify execution) |
-| `postmail/lib/` | Perl module dependencies (CGI/, Jcode/, Unicode/) |
-| `postmail/tmpl/conf.html` | Confirmation page |
-| `postmail/tmpl/thanks.html` | Thank-you page |
-| `postmail/tmpl/error.html` | Error page |
-| `postmail/tmpl/mail.txt` | Admin notification email template |
-| `postmail/tmpl/reply.txt` | Auto-reply email template |
-| `postmail/data/` | Auto-generated log/session files (server-side, do not overwrite) |
+| `postmail.html` | Form page (資料請求・お問い合わせ). Before sending, an on-page confirmation panel shows the name and email |
+| `assets/js/postmail-form.js` | Client-side checks and the confirmation panel |
+| `mail.php` | Validates the fields, sends the admin email to `info@be-intl.com` and an auto-reply to the visitor, then redirects to `/thanks.html?sent=1&t=...` |
+| `thanks.html` | Completion page. Sends the GA4 `generate_lead` event once per submission (`sent=1`; duplicates blocked with sessionStorage) |
 
-The form action in `postmail.html` is `action="./postmail.cgi"` (root-relative). Do not change this path.
+On an error, `mail.php` sends the visitor back to `postmail.html`. Upload `mail.php` with the HTML files.
 
 ## Design and Content Rules
 
@@ -273,7 +272,7 @@ The form action in `postmail.html` is `action="./postmail.cgi"` (root-relative).
 
 These are non-negotiable for business, legal, or operational reasons:
 
-- **Form system**: Continue using `postmail`. Do not replace with another product. Do not add, remove, or rename form fields. Do not add `tel:` links (phone numbers only in footer text if present). Form labels must go above their input fields.
+- **Form system**: Keep the current form (`postmail.html` + `mail.php`). Do not replace it with another product. Do not add, remove, or rename form fields. Do not add `tel:` links (phone numbers only in footer text if present). Form labels must go above their input fields.
 - **Organization references**: **JASRI** for Sri Lanka only; **ICEDC** for Nepal only. Never swap them. This is tied to actual partnerships and cannot change. Service-level statements (e.g., "24-hour Japanese support") may be used for both countries, but organization names and location facts must be country-specific.
 - **Prohibited features**: No SNS/LINE integration, no multilingual pages, no meeting-booking or consultation UI, no cost comparisons against Western study-abroad agencies, no "industry cheapest / No.1" claims.
 - **Live-site data**: Do not remove or significantly thin out testimonials, pricing tables, course options, or participant reports (taiken pages) — these are core trust assets.
@@ -353,7 +352,7 @@ Key rules:
 - Nepal is not a downgrade of Sri Lanka — lead with Himalayas, culture, volunteering. **Do not mention comparative weaknesses** (e.g., "no ocean").
 - Primary target: women aged 30–40, solo travellers (life transitions — career change, etc.). Address: safety, total cost, homestay environment, anxiety about solo travel.
 - Secondary targets: university students/20s, seniors, high-schoolers with parents, volunteer-motivated travellers. The site's main axis stays aligned to the primary target.
-- Numbers to carry consistently: 21 years operating, ages 13–73, 7 days from ¥92,000.
+- Numbers to carry consistently: 22 years operating, ages 13–73, 7 days from ¥96,000 (Sri Lanka) / ¥98,000 (Nepal). Both countries: duration set freely by the day from 7 days to match the flight schedule.
 - Business targets: 20 participants/year (Sri Lanka 8, Nepal 12) — Nepal growth is a priority, which is why Nepal content must be strong.
 - No "industry cheapest / No.1" claims.
 - Do not mention meeting/consultation anywhere on the site.
@@ -403,7 +402,7 @@ When planning work on multiple pages, prioritize in this order (later items depe
 
 Files are uploaded via FTP directly to the server's document root. The deploy scope is documented in `docs/DEPLOY-FTP.ja.md`. Use `.\tools\list-deploy-files.ps1` to generate the current candidate list before each upload. `docs/`, `tools/`, `.cursor/`, `.git/`, and `README.md` are never uploaded.
 
-**CGI-specific requirements:** Upload `*.cgi` files in **binary mode** (not text mode). After upload, set permissions to **755** via FTP client (e.g., FileZilla → right-click → File permissions). Verify CGI is executing by visiting `https://be-intl.com/check.cgi` — a diagnostic page should appear (not raw Perl source). A 500 error usually means a wrong Perl shebang path (`#!/usr/local/bin/perl`); a text display means permissions are not set to 755.
+**Contact form:** `mail.php` deploys from the repository root with the HTML files. After changing it, send one test inquiry on the live site and confirm that the admin email and the auto-reply arrive and that the browser lands on `thanks.html`.
 
 ## URL Migration
 
