@@ -30,7 +30,7 @@
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap"></noscript>
   <link rel="stylesheet" href="assets/css/home.css?v=20261212b">
   <link rel="stylesheet" href="assets/css/typography.css?v=20260628a">
-  <link rel="stylesheet" href="assets/css/postmail.css?v=20260628b">
+  <link rel="stylesheet" href="assets/css/postmail.css?v=20261212b">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -125,7 +125,7 @@
         <div class="sub-hero__panel">
           <p class="sub-hero__kicker">CONTACT <span class="hero__kicker-sep" aria-hidden="true">|</span> 資料請求・お問い合わせ</p>
           <h1 class="hero__title" id="postmail-h1">資料請求・お問い合わせ</h1>
-          <p class="hero__sub">お問い合わせや留学資料のご希望は、下記のフォームに必要事項をご記入のうえ「送信する」ボタンを押してください。</p>
+          <p class="hero__sub">スリランカ・ネパール留学の案内冊子を、ご自宅へ郵送します。ご質問だけのお問い合わせも受け付けています。</p>
         </div>
       </div>
     </section>
@@ -140,7 +140,12 @@
 
     <div class="postmail-content">
       <div class="layout-container">
-        <p class="postmail-notice" role="note"><span class="postmail-req" aria-hidden="true">＊</span>印の項目は必須です。お手数ですがご入力ください。</p>
+        <ul class="postmail-promise">
+          <!-- TODO: 資料・送料が無料なら「冊子と送料は無料です」を1行目に足す（オーナー確認待ち） -->
+          <li>3営業日以内に、メールでお返事します。</li>
+          <li>資料をお送りしたあとのご連絡は、「届きましたか」というメール1回だけです。</li>
+        </ul>
+        <p class="postmail-notice" role="note"><span class="postmail-req" aria-hidden="true">＊</span>は必須項目です。</p>
 
         <form class="postmail-form" id="postmail-form" action="mail.php" method="post">
 
@@ -247,6 +252,10 @@
             <textarea name="お問合わせ内容" id="postmail-body" maxlength="4000" rows="7"></textarea>
           </fieldset>
 
+          <div class="postmail-assurance">
+            <p>いただいた情報は、留学のご案内以外には使いません（<a href="privacy.html">プライバシーポリシー</a>）。</p>
+          </div>
+
           <div class="postmail-actions" id="postmail-actions-initial">
             <input type="submit" class="postmail-submit" id="postmail-submit-btn" value="送信する">
           </div>
@@ -319,7 +328,7 @@
   <script src="assets/js/back-to-top.js" defer></script>
   <script src="assets/js/card-visited.js" defer></script>
   <script src="assets/js/postmail-form.js?v=20261212c" defer></script>
-  <script src="assets/js/analytics.js?v=20260628a" defer></script>
+  <script src="assets/js/analytics.js?v=20261212a" defer></script>
   <link rel="stylesheet" href="assets/css/taiken-chat-widget.css?v=20260613h">
   <script src="assets/js/taiken-chat-widget.js?v=20261129"></script>
 </body>
