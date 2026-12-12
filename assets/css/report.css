@@ -948,3 +948,41 @@ body.page-report {
   background: var(--color-bg);
   border-color: var(--color-primary);
 }
+
+/* トップ：以前の参加者レポートをたたむ */
+.home-reports__older {
+  margin-top: 1.25rem;
+}
+
+.home-reports__older-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 44px;
+  cursor: pointer;
+  color: var(--color-primary);
+  font-size: 0.95rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  list-style: none;
+}
+
+.home-reports__older-toggle::-webkit-details-marker {
+  display: none;
+}
+
+.home-reports__older-toggle::before {
+  content: "+";
+  display: inline-block;
+  width: 1em;
+  text-align: center;
+  text-decoration: none;
+}
+
+.home-reports__older[open] .home-reports__older-toggle::before {
+  content: "−";
+}
+
+.home-reports__older-grid {
+  margin-top: 0.75rem;
+}
