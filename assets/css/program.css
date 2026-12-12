@@ -348,3 +348,96 @@
     font-size: 1.1rem;
   }
 }
+
+/* 料金表のあとに置く「参加者の声とよくある質問」 */
+.program-reassure {
+  padding: 2.25rem 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.program-reassure h2 {
+  margin: 0 0 1.25rem;
+  font-size: clamp(1.2rem, 2.2vw, 1.4rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--color-text);
+}
+
+.program-reassure__voices {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 768px) {
+  .program-reassure__voices {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.program-voice {
+  margin: 0;
+  padding: 1.25rem 1.25rem 1.1rem;
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.program-voice__quote {
+  margin: 0;
+}
+
+.program-voice__quote p {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.85;
+  color: var(--color-text);
+}
+
+.program-voice__meta {
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--color-text-muted);
+}
+
+.program-voice__meta a {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.program-reassure__faq {
+  margin: 1.75rem 0 0;
+}
+
+.program-reassure__faq > div + div {
+  margin-top: 1.1rem;
+}
+
+.program-reassure__faq dt {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.program-reassure__faq dd {
+  margin: 0.3rem 0 0;
+  font-size: 1rem;
+  line-height: 1.8;
+  color: var(--color-text);
+}
+
+.program-reassure__more {
+  margin: 1.5rem 0 0;
+  font-size: 0.95rem;
+}
+
+.program-reassure__more a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-right: 1.25rem;
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
