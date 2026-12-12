@@ -900,3 +900,51 @@ body.page-report {
   color: var(--color-text-muted);
   text-align: center;
 }
+
+/* コラム末尾：記事の話題から料金・レッスン・資料請求へつなぐ */
+.column-next {
+  margin: 3rem 0 0;
+  padding: 1.75rem 1.5rem;
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.column-next p {
+  margin: 0;
+  line-height: 1.8;
+}
+
+.column-next .column-next__title {
+  margin-bottom: 0.5rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.column-next .column-next__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  margin-top: 1.25rem;
+}
+
+.column-next__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.column-next__link:hover {
+  opacity: 0.7;
+}
+
+/* ベージュ背景の上でも枠が見えるように */
+.column-next .btn--outline {
+  background: var(--color-bg);
+  border-color: var(--color-primary);
+}
