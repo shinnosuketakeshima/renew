@@ -17,25 +17,18 @@
 
     submitBtn.type = 'button';
 
-    // 住所は、資料を「希望しない」と明示した場合を除き必須（未選択でも必須）
+    // 住所欄は、資料を「希望する」を選んだときだけ表示して必須にする
     function addressRequired() {
-      var no = form.querySelector('input[name="留学資料"][value="希望しない"]');
-      return !(no && no.checked);
-    }
-
-    // 「希望しない」を選んだときは住所欄ごと隠す（入力済みの内容は消す）
-    function addressHidden() {
-      var no = form.querySelector('input[name="留学資料"][value="希望しない"]');
-      return !!(no && no.checked);
+      var yes = form.querySelector('input[name="留学資料"][value="希望する"]');
+      return !!(yes && yes.checked);
     }
 
     function updateAddressMarks() {
       var show = addressRequired();
-      var hide = addressHidden();
       var blocks = form.querySelectorAll('[data-addr-field]');
       for (var b = 0; b < blocks.length; b++) {
-        blocks[b].hidden = hide;
-        if (hide) {
+        blocks[b].hidden = !show;
+        if (!show) {
           var inputs = blocks[b].querySelectorAll('input, select, textarea');
           for (var k = 0; k < inputs.length; k++) inputs[k].value = '';
         }

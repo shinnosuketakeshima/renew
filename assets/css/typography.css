@@ -221,6 +221,12 @@ body.page-home .hero h1.hero__title {
   line-height: 1.25;
 }
 
+@media (max-width: 480px) {
+  body.page-home .hero h1.hero__title {
+    font-size: clamp(1.5rem, 7vw, 1.9rem);
+  }
+}
+
 /* スリランカ（typography の 0.02em を上書き） */
 body.page-srilanka .srilanka-hero h1.hero__title {
   font-size: clamp(1.5rem, 3.5vw, 2rem);
