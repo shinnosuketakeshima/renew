@@ -18,14 +18,29 @@
 
     submitBtn.type = 'button';
 
-    // 住所は、資料を「希望する」場合のみ必須
+    // 住所は、資料を「希望しない」と明示した場合を除き必須（未選択でも必須）
     function addressRequired() {
-      var yes = form.querySelector('input[name="留学資料"][value="希望する"]');
-      return !!(yes && yes.checked);
+      var no = form.querySelector('input[name="留学資料"][value="希望しない"]');
+      return !(no && no.checked);
+    }
+
+    // 「希望しない」を選んだときは住所欄ごと隠す（入力済みの内容は消す）
+    function addressHidden() {
+      var no = form.querySelector('input[name="留学資料"][value="希望しない"]');
+      return !!(no && no.checked);
     }
 
     function updateAddressMarks() {
       var show = addressRequired();
+      var hide = addressHidden();
+      var blocks = form.querySelectorAll('[data-addr-field]');
+      for (var b = 0; b < blocks.length; b++) {
+        blocks[b].hidden = hide;
+        if (hide) {
+          var inputs = blocks[b].querySelectorAll('input, select, textarea');
+          for (var k = 0; k < inputs.length; k++) inputs[k].value = '';
+        }
+      }
       var marks = form.querySelectorAll('.postmail-req--addr');
       for (var i = 0; i < marks.length; i++) marks[i].hidden = !show;
       var ids = ['postmail-zip', 'postmail-addr1', 'postmail-addr2'];
@@ -74,7 +89,7 @@
         for (var i = 0; i < req.length; i++) {
           var el = document.getElementById(req[i][0]);
           if (el && !el.value.trim()) {
-            alert('資料をご希望の場合は「' + req[i][1] + '」をご入力ください。');
+            alert('住所は「' + req[i][1] + '」をご入力ください（資料が不要な場合は「希望しない」をお選びください）。');
             el.focus();
             return;
           }
@@ -104,6 +119,7 @@
 
     if (resetBtn) {
       resetBtn.addEventListener('click', hideConfirmPanel);
+      resetBtn.addEventListener('click', function () { setTimeout(updateAddressMarks, 0); });
     }
 
     form.addEventListener('submit', function (e) {
