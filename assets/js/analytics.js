@@ -115,12 +115,36 @@
   });
 
   // コラム・関連ページ導線 クリック
+  // 決まった案内ブロックのリンクと、ページのどこにあっても新コラム4本へのリンクを数える。
+  // ヘッダーとフッターのリンクは数えない。
+  var RELATED_SELECTOR = [
+    '.column-index__related a',
+    '.home-columns__card-link',
+    '.column-next a',
+    'a[href*="column-total-cost.html"]',
+    'a[href*="column-short-stay.html"]',
+    'a[href*="column-choose-country.html"]',
+    'a[href*="column-solo-women.html"]'
+  ].join(', ');
+
+  // リンクがページのどこにあるか（GA4 で link_location として見る）
+  function relatedLinkLocation(el) {
+    if (el.closest('.home-columns')) return 'home_columns';
+    if (el.closest('.column-index-section')) return 'column_index';
+    if (el.closest('.column-next')) return 'column_next';
+    if (el.closest('.faq-accordion')) return 'faq_answer';
+    if (el.closest('#srilanka-price, #nepal-price')) return 'country_price';
+    if (/\/column-[^/]*$/.test(location.pathname)) return 'column_body';
+    return 'body';
+  }
+
   document.addEventListener('click', function (e) {
-    var el = e.target.closest('.column-index__related a, .home-columns__card-link, .column-next a');
-    if (!el) return;
+    var el = e.target.closest(RELATED_SELECTOR);
+    if (!el || el.closest('header, footer, .site-header, .site-footer--simple')) return;
     sendEvent('related_page_click', {
-      link_text: (el.textContent || '').trim().substring(0, 50),
+      link_text: (el.textContent || '').replace(/\s+/g, ' ').trim().substring(0, 50),
       link_url: el.href,
+      link_location: relatedLinkLocation(el),
       page_location: location.href
     });
   });
