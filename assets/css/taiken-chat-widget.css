@@ -363,6 +363,17 @@
   }
 }
 
+/* トップのスマホ幅：最初の画面が見えているあいだはボタンを隠す（電話・メールの行などに重ならないように） */
+.taiken-chat__button {
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+#taiken-chat-widget.is-tucked .taiken-chat__button {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
 @media (max-width: 320px) {
   #taiken-chat-widget {
     bottom: 10px;

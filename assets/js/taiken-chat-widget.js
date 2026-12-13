@@ -62,6 +62,25 @@ class TaikenChatWidget {
       </div>
     `;
     document.body.appendChild(widget);
+    this.tuckOnHomeHero(widget);
+  }
+
+  // トップのスマホ幅では、最初の画面（ヒーロー）が右下まで見えているあいだボタンを隠す
+  tuckOnHomeHero(widget) {
+    const hero = document.getElementById("hero");
+    if (!document.body.classList.contains("page-home") || !hero) return;
+    const narrow = window.matchMedia("(max-width: 767px)");
+    const update = () => {
+      const heroBottom = hero.getBoundingClientRect().bottom;
+      const tuck = narrow.matches && heroBottom > window.innerHeight - 120;
+      widget.classList.toggle("is-tucked", tuck);
+    };
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    window.addEventListener("load", update);
+    // 画像や文字の読み込みでヒーローの高さが変わったときも判定し直す
+    if ("ResizeObserver" in window) new ResizeObserver(update).observe(hero);
+    update();
   }
 
   attachEventListeners() {
