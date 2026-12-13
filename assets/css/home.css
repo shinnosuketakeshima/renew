@@ -1737,6 +1737,12 @@ body.page-home .home-columns__grid {
   }
 }
 
+@media (min-width: 900px) {
+  body.page-home .home-columns__grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
 body.page-home .home-columns__card {
   margin: 0;
 }
