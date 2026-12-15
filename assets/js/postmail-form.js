@@ -17,6 +17,16 @@
 
     submitBtn.type = 'button';
 
+    // スパム対策：表示からの経過秒数を js_token に入れる（mail.php が 3 秒未満と値なしを捨てる）
+    var tokenInput = document.getElementById('postmail-js-token');
+    var loadedAt = Date.now();
+    function updateToken() {
+      if (!tokenInput) return;
+      var elapsed = Math.max(0, Math.floor((Date.now() - loadedAt) / 1000));
+      tokenInput.value = 'bei1-' + elapsed;
+    }
+    updateToken();
+
     // 住所欄は、資料を「希望する」を選んだときだけ表示して必須にする
     function addressRequired() {
       var yes = form.querySelector('input[name="留学資料"][value="希望する"]');
@@ -113,7 +123,9 @@
       if (confirmPanel.hidden) {
         e.preventDefault();
         showConfirmPanel();
+        return;
       }
+      updateToken();
     });
   }
 

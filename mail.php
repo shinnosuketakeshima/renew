@@ -93,6 +93,26 @@ if ((int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 65536) {
     formError(413, '送信内容が長すぎます。');
 }
 
+// --- スパム対策 ---
+// 次のどれかに当たる送信は、メールも自動返信も送らずに捨てる。
+//   1. js_token がない・形が違う（ページを開かずに直接 POST するボット）
+//   2. 表示から 3 秒未満で送信された
+//   3. おとり欄 website に値が入っている
+// ボットに弾いたことを悟らせないため、エラーは出さず完了ページへ移る。
+// 完了ページには sent=1 を付けないので、GA4 の generate_lead は送られない。
+$js_token = $_POST['js_token'] ?? '';
+$honeypot = $_POST['website'] ?? '';
+$is_spam = !is_string($js_token)
+    || !preg_match('/^bei1-(\d{1,9})$/', $js_token, $token_match)
+    || (int) $token_match[1] < 3
+    || !is_string($honeypot)
+    || trim($honeypot) !== '';
+if ($is_spam) {
+    ob_end_clean();
+    header('Location: /thanks.html', true, 302);
+    exit;
+}
+
 $data = [];
 foreach ($fields as $field => [$label, $maximum, $required]) {
     $value = $_POST[$field] ?? '';

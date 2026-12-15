@@ -252,6 +252,13 @@
             <textarea name="お問合わせ内容" id="postmail-body" maxlength="4000" rows="7"></textarea>
           </fieldset>
 
+          <!-- スパム対策：js_token は postmail-form.js が値を入れる。website は人には見えないおとり欄（mail.php が値の入った送信を捨てる） -->
+          <input type="hidden" name="js_token" id="postmail-js-token" value="">
+          <div style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;" aria-hidden="true">
+            <label for="postmail-website">ウェブサイト（入力しないでください）</label>
+            <input type="text" name="website" id="postmail-website" value="" tabindex="-1" autocomplete="off">
+          </div>
+
           <div class="postmail-assurance">
             <p>いただいた情報は、留学のご案内以外には使いません（<a href="privacy.html">プライバシーポリシー</a>）。</p>
           </div>
@@ -327,7 +334,7 @@
   <script src="assets/js/site-header-nav.js" defer></script>
   <script src="assets/js/back-to-top.js" defer></script>
   <script src="assets/js/card-visited.js" defer></script>
-  <script src="assets/js/postmail-form.js?v=20261212c" defer></script>
+  <script src="assets/js/postmail-form.js?v=20261216a" defer></script>
   <script src="assets/js/analytics.js?v=20261213a" defer></script>
   <link rel="stylesheet" href="assets/css/taiken-chat-widget.css?v=20261213a">
   <script src="assets/js/taiken-chat-widget.js?v=20261213b"></script>
