@@ -916,3 +916,8 @@ body.page-voices .voices-filter__btn:focus-visible {
   margin-left: 0.3em;
   color: #6b7280;
 }
+
+/* 頭が上の方にある写真：上端を基準に切り抜き、頭が切れないようにする */
+.voice-card__img--top {
+  object-position: 50% 0%;
+}

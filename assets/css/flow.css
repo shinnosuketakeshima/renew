@@ -313,3 +313,10 @@ body.page-flow #main-content {
     min-width: 12rem;
   }
 }
+
+/* ステップ一覧の下の案内文：ステップ本文（見出し）と同じ左位置にそろえる */
+@media (min-width: 640px) {
+  .flow-main > .srilanka-next {
+    padding-left: calc(3.25rem + 1.15rem);
+  }
+}
