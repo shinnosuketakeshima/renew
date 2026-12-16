@@ -1766,6 +1766,13 @@ body.page-home .home-columns__lede {
   color: var(--color-text-muted);
 }
 
+/* 1列表示のあいだは、右下のチャットボタン（右端から20px＋幅56px）に説明文の行末がかからないよう右をあける */
+@media (max-width: 639px) {
+  body.page-home .home-columns__lede {
+    padding-right: 64px;
+  }
+}
+
 body.page-home .home-columns__actions {
   display: flex;
   flex-wrap: wrap;
