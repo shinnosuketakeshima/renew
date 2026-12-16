@@ -30,7 +30,7 @@
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap"></noscript>
   <link rel="stylesheet" href="assets/css/home.css?v=20261213b">
   <link rel="stylesheet" href="assets/css/typography.css?v=20260628a">
-  <link rel="stylesheet" href="assets/css/postmail.css?v=20261212b">
+  <link rel="stylesheet" href="assets/css/postmail.css?v=20261216a">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -244,7 +244,7 @@
           <fieldset class="postmail-row--emails">
             <label class="postmail-label" for="postmail-email">E-mail（半角）<span class="postmail-req" aria-label="必須">＊</span></label>
             <input type="text" name="email" id="postmail-email" maxlength="60" inputmode="email" autocomplete="email">
-            <p class="postmail-hint">送信ボタンを押すと、入力したメールアドレスの確認画面が表示されます。</p>
+            <p class="postmail-hint">送信ボタンを押すと、入力内容の確認が表示されます。</p>
           </fieldset>
 
           <fieldset>
@@ -269,17 +269,9 @@
 
           <div class="postmail-confirm" id="postmail-confirm" hidden>
             <h2 class="postmail-confirm__title">送信内容の確認</h2>
-            <p class="postmail-confirm__lead">以下のメールアドレスで送信します。内容をご確認ください。</p>
-            <dl class="postmail-confirm__summary">
-              <div class="postmail-confirm__row">
-                <dt>お名前</dt>
-                <dd id="postmail-confirm-name"></dd>
-              </div>
-              <div class="postmail-confirm__row">
-                <dt>E-mail</dt>
-                <dd id="postmail-confirm-email"></dd>
-              </div>
-            </dl>
+            <p class="postmail-confirm__lead">以下の内容で送信します。メールアドレスに誤りがないか、ご確認ください。</p>
+            <!-- 中身は postmail-form.js が入力内容から作る -->
+            <dl class="postmail-confirm__summary" id="postmail-confirm-summary"></dl>
             <div class="postmail-actions">
               <button type="submit" class="postmail-submit" id="postmail-confirm-send">この内容で送信する</button>
               <button type="button" class="postmail-confirm__back" id="postmail-confirm-back">入力に戻る</button>
@@ -334,7 +326,7 @@
   <script src="assets/js/site-header-nav.js" defer></script>
   <script src="assets/js/back-to-top.js" defer></script>
   <script src="assets/js/card-visited.js" defer></script>
-  <script src="assets/js/postmail-form.js?v=20261216a" defer></script>
+  <script src="assets/js/postmail-form.js?v=20261216b" defer></script>
   <script src="assets/js/analytics.js?v=20261213a" defer></script>
   <link rel="stylesheet" href="assets/css/taiken-chat-widget.css?v=20261213a">
   <script src="assets/js/taiken-chat-widget.js?v=20261213b"></script>

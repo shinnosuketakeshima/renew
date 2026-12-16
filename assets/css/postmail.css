@@ -226,6 +226,11 @@ body.page-postmail {
   line-height: 1.6;
   color: var(--pm-ink);
   word-break: break-all;
+  white-space: pre-wrap;
+}
+
+.postmail-confirm__row dd.postmail-confirm__empty {
+  color: var(--color-text-muted);
 }
 
 .postmail-confirm__back {

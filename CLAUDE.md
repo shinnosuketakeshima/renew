@@ -259,7 +259,7 @@ The form in `postmail.html` posts to `mail.php` in the repository root (`action=
 
 | Location | Role |
 |---|---|
-| `postmail.html` | Form page (資料請求・お問い合わせ). Before sending, an on-page confirmation panel shows the name and email |
+| `postmail.html` | Form page (資料請求・お問い合わせ). Before sending, an on-page confirmation panel lists everything entered (address rows only when 資料 is requested; empty fields show 未入力) |
 | `assets/js/postmail-form.js` | Client-side checks and the confirmation panel |
 | `mail.php` | Validates the fields, sends the admin email to `info@be-intl.com` and an auto-reply to the visitor, then redirects to `/thanks.html?sent=1&t=...` |
 | `thanks.html` | Completion page. Sends the GA4 `generate_lead` event once per submission (`sent=1`; duplicates blocked with sessionStorage) |

@@ -7,11 +7,10 @@
     var nameInput = document.getElementById('postmail-name');
     var submitBtn = document.getElementById('postmail-submit-btn');
     var confirmPanel = document.getElementById('postmail-confirm');
-    var confirmName = document.getElementById('postmail-confirm-name');
-    var confirmEmail = document.getElementById('postmail-confirm-email');
+    var confirmSummary = document.getElementById('postmail-confirm-summary');
     var confirmBack = document.getElementById('postmail-confirm-back');
 
-    if (!form || !emailInput || !submitBtn || !confirmPanel || !confirmName || !confirmEmail) {
+    if (!form || !emailInput || !submitBtn || !confirmPanel || !confirmSummary) {
       return;
     }
 
@@ -70,6 +69,47 @@
       return true;
     }
 
+    // 確認パネルに、入力内容をフォームと同じ順で並べる（住所は資料を希望したときだけ）
+    function fieldValue(id) {
+      var el = document.getElementById(id);
+      return el ? el.value.trim() : '';
+    }
+
+    function radioValue(name) {
+      var checked = form.querySelector('input[name="' + name + '"]:checked');
+      return checked ? checked.value : '';
+    }
+
+    function fillConfirmSummary() {
+      var rows = [['留学資料希望', radioValue('留学資料')], ['お名前', fieldValue('postmail-name')], ['お客様属性', radioValue('お客様属性')]];
+      if (addressRequired()) {
+        rows.push(['郵便番号', fieldValue('postmail-zip')]);
+        rows.push(['都道府県', fieldValue('postmail-addr1')]);
+        rows.push(['ご住所', fieldValue('postmail-addr2')]);
+      }
+      rows.push(['お電話番号', fieldValue('postmail-tel')]);
+      rows.push(['E-mail', fieldValue('postmail-email')]);
+      rows.push(['お問合わせ内容', fieldValue('postmail-body')]);
+
+      while (confirmSummary.firstChild) confirmSummary.removeChild(confirmSummary.firstChild);
+      for (var i = 0; i < rows.length; i++) {
+        var row = document.createElement('div');
+        row.className = 'postmail-confirm__row';
+        var dt = document.createElement('dt');
+        dt.textContent = rows[i][0];
+        var dd = document.createElement('dd');
+        if (rows[i][1]) {
+          dd.textContent = rows[i][1];
+        } else {
+          dd.textContent = '未入力';
+          dd.className = 'postmail-confirm__empty';
+        }
+        row.appendChild(dt);
+        row.appendChild(dd);
+        confirmSummary.appendChild(row);
+      }
+    }
+
     function showConfirmPanel() {
       var name = nameInput ? nameInput.value.trim() : '';
       var email = emailInput.value.trim();
@@ -98,8 +138,7 @@
         }
       }
 
-      confirmName.textContent = name;
-      confirmEmail.textContent = email;
+      fillConfirmSummary();
       confirmPanel.hidden = false;
       confirmPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       var confirmSend = document.getElementById('postmail-confirm-send');
